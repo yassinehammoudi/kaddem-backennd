@@ -1,0 +1,53 @@
+package tn.firstproject.controllers;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import tn.firstproject.entities.Departement;
+import tn.firstproject.entities.Universite;
+import tn.firstproject.services.IUniversiteService;
+
+import java.util.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/universite")
+public class UniversiteRestController {
+    private  final IUniversiteService iUniversiteService;
+    @GetMapping("/all")
+    @ResponseBody
+    public List<Universite> getAllUni(){
+        return iUniversiteService.retrieveAllUniversites();
+    }
+    @PostMapping("/add")
+    public Universite addUniversite(@RequestBody Universite universite){
+        return iUniversiteService.addUniversite(universite);
+    }
+
+    @PostMapping("/addWithDep")
+    public Universite addUniversiteWithDep(@RequestBody Universite universite) throws Exception {
+        Set<Departement> departementSet = new HashSet<>(universite.getDepartements());
+        if(departementSet.isEmpty()){
+            throw new Exception("can't add universite with emty deps");
+        }
+        return iUniversiteService.addUniversiteWithDepartement(universite,departementSet);
+    }
+
+    @PutMapping ("/update")
+    public Universite updateUni(@RequestBody Universite universite){
+        return iUniversiteService.updateUniversite(universite);
+    }
+    @GetMapping("/get/{id-uni}")
+    public Universite getById(@PathVariable("id-uni")Integer id){
+        return iUniversiteService.retrieveUniversite(id);
+
+    }
+    @PutMapping("/assign/{idUniv}/{idDepart}")
+    void assignUniversiteToDepartement(@PathVariable("idUniv") Integer idUniv, @PathVariable("idDepart") Integer idDep){
+        iUniversiteService.assignUniversiteToDepartement(idUniv, idDep);
+    }
+    @GetMapping("/getDep/{idUniv}")
+    public List<Departement> retrieveDepartementsByUniversite(@PathVariable("idUniv") Integer idUniversite)
+    {
+        return iUniversiteService.retrieveDepartementsByUniversite(idUniversite);
+    }
+}
